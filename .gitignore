@@ -1,0 +1,18 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local server logs
+.server_stdout.log
+.server_stderr.log
+
+# IDE / OS metadata
+.vscode/
+.DS_Store
+Thumbs.db

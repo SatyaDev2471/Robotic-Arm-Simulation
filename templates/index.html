@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotic Motion and Position Control — RobotLab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ======================== HEADER ======================== -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <!-- Minimal crisp inline SVG robotic arm icon -->
+                <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+                    <rect x="6" y="31" width="16" height="5" rx="2.5" fill="var(--text-secondary)"/>
+                    <line x1="14" y1="31" x2="22" y2="19" stroke="var(--color-link1)" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="22" y1="19" x2="32" y2="11" stroke="var(--color-link2)" stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="14" cy="31" r="3.5" fill="var(--color-joint)"/>
+                    <circle cx="22" cy="19" r="3.5" fill="var(--color-joint)"/>
+                    <circle cx="32" cy="11" r="3" fill="var(--color-effector)"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="brand-title">Robotic Motion and Position Control</h1>
+                <p class="brand-subtitle">Interactive Linear Algebra Simulator</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button id="btn-how-it-works" class="btn btn-outline" type="button" title="Guided 9-step beginner tutorial">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                How It Works
+            </button>
+            <button id="btn-show-calc-header" class="btn btn-outline" type="button" title="Open step-by-step live calculations">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="14" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
+                Show Calculations
+            </button>
+            <button id="btn-theme-toggle" class="btn btn-icon" type="button" title="Toggle Light / Dark theme" aria-label="Toggle theme">
+                <span id="theme-icon">☀️</span>
+            </button>
+            <button id="btn-header-reset" class="btn btn-outline" type="button" title="Reset simulator to default values">
+                Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Notification banner for friendly errors or status messages -->
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+        <span id="status-banner-text"></span>
+        <button id="btn-dismiss-banner" class="banner-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- ======================== MAIN 3-COLUMN DASHBOARD ======================== -->
+    <main class="dashboard-grid">
+
+        <!-- LEFT PANEL: ROBOT CONTROLS -->
+        <aside class="panel panel-controls" aria-label="Robot Controls">
+            <div class="panel-header">
+                <h2>Robot Controls</h2>
+                <span class="badge badge-subtle">2-Link Arm</span>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-theta1">Shoulder Angle (θ₁)</label>
+                    <span class="value-chip chip-link1"><span id="val-theta1">45</span>°</span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-theta1" min="-180" max="180" step="1" value="45">
+                    <input type="number" id="input-theta1" min="-360" max="360" step="1" value="45" aria-label="Shoulder angle in degrees">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-theta2">Elbow Angle (θ₂)</label>
+                    <span class="value-chip chip-link2"><span id="val-theta2">30</span>°</span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-theta2" min="-180" max="180" step="1" value="30">
+                    <input type="number" id="input-theta2" min="-360" max="360" step="1" value="30" aria-label="Elbow angle in degrees">
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-l1">First Arm Length (L₁)</label>
+                    <span class="value-chip chip-link1"><span id="val-l1">100</span> u</span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-l1" min="20" max="200" step="1" value="100">
+                    <input type="number" id="input-l1" min="1" max="300" step="1" value="100" aria-label="First arm length">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-l2">Second Arm Length (L₂)</label>
+                    <span class="value-chip chip-link2"><span id="val-l2">80</span> u</span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-l2" min="20" max="200" step="1" value="80">
+                    <input type="number" id="input-l2" min="1" max="300" step="1" value="80" aria-label="Second arm length">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-speed">Animation Speed</label>
+                    <span class="value-chip"><span id="val-speed">1.0</span>×</span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-speed" min="0.2" max="3.0" step="0.1" value="1.0">
+                    <input type="number" id="input-speed" min="0.2" max="3.0" step="0.1" value="1.0" aria-label="Animation speed multiplier">
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-mini-title">
+                Target Position
+                <span class="mini-hint">or click graph</span>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-tx">Target X</label>
+                    <span class="value-chip chip-target"><span id="val-tx">110</span></span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-tx" min="-250" max="250" step="1" value="110">
+                    <input type="number" id="input-tx" min="-500" max="500" step="1" value="110" aria-label="Target X coordinate">
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="input-ty">Target Y</label>
+                    <span class="value-chip chip-target"><span id="val-ty">110</span></span>
+                </div>
+                <div class="control-row">
+                    <input type="range" id="slider-ty" min="-250" max="250" step="1" value="110">
+                    <input type="number" id="input-ty" min="-500" max="500" step="1" value="110" aria-label="Target Y coordinate">
+                </div>
+            </div>
+
+            <div class="button-grid">
+                <button id="btn-move-target" class="btn btn-primary btn-full" type="button">
+                    Move to Target
+                </button>
+                <button id="btn-start-demo" class="btn btn-success" type="button">Start Demo</button>
+                <button id="btn-pause" class="btn btn-warning" type="button">Pause</button>
+                <button id="btn-reset" class="btn btn-outline" type="button">Reset</button>
+                <button id="btn-clear-path" class="btn btn-outline" type="button">Clear Path</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="section-mini-title">Visual Overlays</div>
+            <div class="toggle-list">
+                <label class="toggle-item">
+                    <input type="checkbox" id="chk-vectors" checked>
+                    <span>Show Vector Arrows (v₁, v₂)</span>
+                </label>
+                <label class="toggle-item">
+                    <input type="checkbox" id="chk-ghost" checked>
+                    <span>Show Alternate Elbow Ghost</span>
+                </label>
+                <label class="toggle-item">
+                    <input type="checkbox" id="chk-ellipse">
+                    <span>Show Eigen/SVD Velocity Ellipse</span>
+                </label>
+            </div>
+        </aside>
+
+        <!-- CENTRE PANEL: ROBOT VISUALIZATION -->
+        <section class="panel panel-viz" aria-label="Robot Visualization">
+            <div class="viz-toolbar">
+                <div class="viz-legend">
+                    <span class="legend-item"><i class="dot dot-link1"></i>Link 1</span>
+                    <span class="legend-item"><i class="dot dot-link2"></i>Link 2</span>
+                    <span class="legend-item"><i class="dot dot-joint"></i>Joint</span>
+                    <span class="legend-item"><i class="dot dot-effector"></i>Gripper</span>
+                    <span class="legend-item"><i class="dot dot-target"></i>Target</span>
+                    <span class="legend-item"><i class="dot dot-path"></i>Path</span>
+                </div>
+                <div class="viz-zoom-controls">
+                    <button id="btn-zoom-out" class="btn btn-mini" type="button" title="Zoom out">−</button>
+                    <span id="zoom-label" class="zoom-label">100%</span>
+                    <button id="btn-zoom-in" class="btn btn-mini" type="button" title="Zoom in">+</button>
+                    <button id="btn-fit-view" class="btn btn-mini" type="button" title="Fit arm & workspace to view">Fit</button>
+                </div>
+            </div>
+
+            <!-- Guided "How It Works" banner (shown when user clicks How It Works) -->
+            <div id="tour-card" class="tour-card hidden" role="region" aria-label="Interactive Tutorial">
+                <div class="tour-card-header">
+                    <span id="tour-step-badge" class="badge badge-info">Step 1 of 9</span>
+                    <strong id="tour-title">Understand the Robotic Arm</strong>
+                    <button id="btn-tour-close" class="banner-close" type="button" aria-label="Close tutorial">&times;</button>
+                </div>
+                <p id="tour-body">This 2D arm has a fixed base, two rigid segments (blue &amp; cyan), two rotating joints (orange), and a gripper (green).</p>
+                <div class="tour-actions">
+                    <button id="btn-tour-prev" class="btn btn-mini" type="button">Previous</button>
+                    <button id="btn-tour-next" class="btn btn-primary btn-mini" type="button">Next Step</button>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper" id="canvas-wrapper">
+                <canvas id="robot-canvas"></canvas>
+                <div class="canvas-hint" id="canvas-cursor-readout">Click graph to place target</div>
+            </div>
+
+            <!-- Predefined Faculty Demonstration Bar -->
+            <div class="demo-bar" aria-label="Predefined Demonstrations">
+                <span class="demo-bar-label">Quick Demos:</span>
+                <button class="demo-chip" data-demo="straight" type="button">1. Straight Arm</button>
+                <button class="demo-chip" data-demo="vertical" type="button">2. Vertical Arm</button>
+                <button class="demo-chip" data-demo="right_angle" type="button">3. Right Angle</button>
+                <button class="demo-chip" data-demo="move_to_target" type="button">4. Move to Target</button>
+                <button class="demo-chip" data-demo="unreachable" type="button">5. Unreachable</button>
+                <button class="demo-chip" data-demo="two_solutions" type="button">6. Two Solutions</button>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: LIVE MATHEMATICAL RESULTS -->
+        <aside class="panel panel-results" aria-label="Live Mathematical Results">
+            <div class="panel-header">
+                <h2>Live Results</h2>
+                <span id="reach-badge" class="badge badge-success">Reachable</span>
+            </div>
+
+            <div id="reach-message" class="info-callout info-ok">
+                Target is inside the reachable workspace ring.
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Shoulder Angle</span>
+                    <span class="metric-value val-link1" id="res-theta1">45.0°</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Elbow Angle</span>
+                    <span class="metric-value val-link2" id="res-theta2">30.0°</span>
+                </div>
+                <div class="metric-card metric-wide">
+                    <span class="metric-label">Elbow Position (x₁, y₁)</span>
+                    <span class="metric-value val-joint" id="res-elbow">(70.71, 70.71)</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">End-Effector X</span>
+                    <span class="metric-value val-effector" id="res-x2">91.42</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">End-Effector Y</span>
+                    <span class="metric-value val-effector" id="res-y2">147.98</span>
+                </div>
+                <div class="metric-card metric-wide">
+                    <span class="metric-label">Target Coordinates</span>
+                    <span class="metric-value val-target" id="res-target">(110.00, 110.00)</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Target Distance</span>
+                    <span class="metric-value" id="res-distance">155.56 u</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Max / Min Reach</span>
+                    <span class="metric-value metric-sm" id="res-reach">180 / 20 u</span>
+                </div>
+                <div class="metric-card metric-wide">
+                    <span class="metric-label">Position Error (Arm → Target)</span>
+                    <span class="metric-value val-path" id="res-error">42.29 u</span>
+                </div>
+            </div>
+
+            <!-- Elbow Configuration Switcher (Inverse Kinematics) -->
+            <div class="config-box" id="ik-config-box">
+                <div class="section-mini-title">
+                    IK Elbow Configuration
+                    <span class="tooltip-wrap" data-tip="Finding the required angles when the final position is known.">?</span>
+                </div>
+                <div class="config-buttons">
+                    <button id="btn-elbow-down" class="btn btn-config active" type="button">
+                        <strong>Elbow Down</strong>
+                        <small id="ik-down-angles">—</small>
+                    </button>
+                    <button id="btn-elbow-up" class="btn btn-config" type="button">
+                        <strong>Elbow Up</strong>
+                        <small id="ik-up-angles">—</small>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SVD Movement Capability Gauge (Module 10 preview) -->
+            <div class="capability-box">
+                <div class="control-label-row">
+                    <span class="metric-label">
+                        Maneuverability (SVD)
+                        <span class="tooltip-wrap" data-tip="A singularity is a position where the robotic arm temporarily loses the ability to move in a particular direction.">?</span>
+                    </span>
+                    <span id="svd-mini-label" class="badge badge-success">Good</span>
+                </div>
+                <div class="progress-track">
+                    <div id="svd-mini-bar" class="progress-fill" style="width: 50%"></div>
+                </div>
+                <p id="svd-mini-text" class="mini-note">Full rank (2): arm moves smoothly in all 2D directions.</p>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ======================== BOTTOM: MATHEMATICAL EXPLANATION ======================== -->
+    <section class="panel math-section" aria-label="Mathematical Explanation">
+        <div class="math-header">
+            <div class="math-title-group">
+                <h2>Mathematical Explanation</h2>
+                <p class="math-subtitle">Live Linear Algebra formulas computed in Python + NumPy</p>
+            </div>
+            <button id="btn-toggle-math" class="btn btn-outline btn-mini" type="button" aria-expanded="false">
+                Expand Panel
+            </button>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="vectors" role="tab" aria-selected="true" type="button">Vectors</button>
+            <button class="tab-btn" data-tab="matrices" role="tab" aria-selected="false" type="button">Rotation Matrices</button>
+            <button class="tab-btn" data-tab="fk" role="tab" aria-selected="false" type="button">Forward Kinematics</button>
+            <button class="tab-btn" data-tab="ik" role="tab" aria-selected="false" type="button">Inverse Kinematics</button>
+            <button class="tab-btn" data-tab="calc" role="tab" aria-selected="false" type="button">Mathematical Calculations</button>
+            <button class="tab-btn" data-tab="explore" role="tab" aria-selected="false" type="button">Explore the Mathematics (Modules 4–10)</button>
+        </div>
+
+        <div id="math-panel-body" class="math-body collapsed">
+            <!-- TAB 1: VECTORS -->
+            <div class="tab-pane active" id="tab-vectors">
+                <div class="explanation-grid">
+                    <div class="explain-card">
+                        <h3>
+                            Module 1 — Vectors &amp; Scalars
+                            <span class="tooltip-wrap" data-tip="A quantity that has both magnitude and direction.">?</span>
+                        </h3>
+                        <p><strong>What it means:</strong> Angles (θ₁, θ₂) and arm lengths (L₁, L₂) are <em>scalars</em> (single numbers). Each arm segment is a 2D <em>vector</em> pointing from one joint to the next.</p>
+                        <div class="formula-box">P = [ x, y ]</div>
+                        <div id="math-vectors-live" class="live-values"></div>
+                    </div>
+                    <div class="explain-card">
+                        <h3>Module 2 — Vector Space, Basis &amp; Addition</h3>
+                        <p><strong>What it means:</strong> The robotic arm moves inside a 2D vector space (ℝ²) built from standard basis vectors <code>e₁ = [1, 0]</code> (X-axis) and <code>e₂ = [0, 1]</code> (Y-axis). The gripper position is simply the <strong>sum</strong> of both link vectors.</p>
+                        <div class="formula-box">P_end = v₁ + v₂ = x₂·e₁ + y₂·e₂</div>
+                        <div id="math-basis-live" class="live-values"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ROTATION MATRICES -->
+            <div class="tab-pane" id="tab-matrices">
+                <div class="explanation-grid">
+                    <div class="explain-card">
+                        <h3>
+                            Module 3 — Rotation Matrices
+                            <span class="tooltip-wrap" data-tip="A rectangular arrangement of numbers used to perform mathematical operations.">?</span>
+                        </h3>
+                        <p><strong>Why it is used:</strong> Multiplying a link vector by <code>R(θ)</code> rotates it counter-clockwise by θ degrees without stretching or shrinking it. Its determinant is always <strong>1</strong>.</p>
+                        <div class="formula-box">R(θ) = [ cos(θ)  −sin(θ) ; sin(θ)  cos(θ) ]</div>
+                        <div id="math-r1-box" class="matrix-row-wrap"></div>
+                    </div>
+                    <div class="explain-card">
+                        <h3>Matrix Multiplication &amp; Inverse Rotation</h3>
+                        <p><strong>What it means:</strong> Multiplying <code>R(θ₁) × R(θ₂)</code> gives the total orientation <code>R(θ₁ + θ₂)</code>. The transpose <code>R(θ₁)ᵀ</code> is the exact <em>inverse</em> — it converts world coordinates back into the robot shoulder's local frame.</p>
+                        <div class="formula-box">R(θ₁) · R(θ₂) = R(θ₁ + θ₂) &nbsp;|&nbsp; R(θ₁)⁻¹ = R(θ₁)ᵀ</div>
+                        <div id="math-rlocal-box" class="live-values"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: FORWARD KINEMATICS -->
+            <div class="tab-pane" id="tab-fk">
+                <div class="explain-card">
+                    <h3>
+                        Forward Kinematics
+                        <span class="tooltip-wrap" data-tip="Finding the final position when the angles are known.">?</span>
+                    </h3>
+                    <p>When we know the shoulder angle (θ₁), elbow angle (θ₂), and arm lengths (L₁, L₂), we compute exact coordinates using sine and cosine (after converting degrees to radians).</p>
+                    <div class="formula-box">
+                        x₁ = L₁·cos(θ₁), &nbsp; y₁ = L₁·sin(θ₁)<br>
+                        x₂ = x₁ + L₂·cos(θ₁ + θ₂), &nbsp; y₂ = y₁ + L₂·sin(θ₁ + θ₂)
+                    </div>
+                    <p class="mini-note">Tip: Hover or click any step below to highlight that arm segment on the canvas.</p>
+                    <div id="math-fk-steps" class="steps-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: INVERSE KINEMATICS -->
+            <div class="tab-pane" id="tab-ik">
+                <div class="explain-card">
+                    <h3>
+                        Inverse Kinematics
+                        <span class="tooltip-wrap" data-tip="Finding the required angles when the final position is known.">?</span>
+                    </h3>
+                    <p><strong>Simple idea:</strong> "We know where the robotic arm should reach, so we calculate how much each joint should rotate."</p>
+                    <div class="formula-box">
+                        c = (x² + y² − L₁² − L₂²) / (2·L₁·L₂)<br>
+                        θ₂ = ±arccos(c), &nbsp; θ₁ = atan2(y, x) − atan2(L₂·sin θ₂, L₁ + L₂·cos θ₂)
+                    </div>
+                    <div id="math-ik-steps" class="steps-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 5: FULL STEP-BY-STEP CALCULATIONS -->
+            <div class="tab-pane" id="tab-calc">
+                <div class="explain-card">
+                    <h3>Live Step-by-Step Calculation Sheet</h3>
+                    <p>Every number updates automatically whenever you move a slider or pick a target. Hover or click a step to highlight that segment on the graph.</p>
+                    <div id="math-calc-steps" class="steps-list"></div>
+                </div>
+            </div>
+
+            <!-- TAB 6: EXPLORE THE MATHEMATICS (MODULES 4–10) -->
+            <div class="tab-pane" id="tab-explore">
+                <p class="explore-intro">
+                    Click any syllabus module below to inspect its plain-English explanation, formula, live Python + NumPy numbers, and visual meaning for the current arm position.
+                </p>
+                <div class="accordion-list">
+
+                    <details class="accordion-item">
+                        <summary>Module 4 — Linear Transformations, Homogeneous Coordinates &amp; Rank-Nullity</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> Homogeneous 3×3 matrices combine rotation and translation into one matrix multiplication. The Jacobian matrix <code>J</code> relates joint speeds to gripper speed; its <strong>rank</strong> tells how many directions the arm can move freely (<code>rank + nullity = 2</code>).</p>
+                            <div class="formula-box">T_end = T_rot(θ₁) · T_trans(L₁) · T_rot(θ₂) · T_trans(L₂)</div>
+                            <div id="mod4-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 5 — Systems of Linear Equations (Differential Kinematics)</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> For a tiny desired nudge <code>(dx, dy)</code> of the gripper, solving the 2×2 linear system <code>J · Δθ = Δp</code> gives the required small angle changes <code>(Δθ₁, Δθ₂)</code>. At a singularity, <code>det(J) = 0</code> so no unique solution exists.</p>
+                            <div class="inline-solve-controls">
+                                <label>Δx: <input type="number" id="input-dx" value="5" step="1" class="mini-input"></label>
+                                <label>Δy: <input type="number" id="input-dy" value="5" step="1" class="mini-input"></label>
+                                <button id="btn-solve-step" class="btn btn-primary btn-mini" type="button">Solve 2×2 System</button>
+                            </div>
+                            <div id="mod5-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 6 — Eigenvalues and Eigenvectors of J·Jᵀ</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> The eigenvectors of <code>J·Jᵀ</code> point along the directions where the robotic arm moves <em>most easily</em> and <em>least easily</em>. Toggle <strong>"Show Eigen/SVD Velocity Ellipse"</strong> in the left panel to see it directly on the gripper!</p>
+                            <div class="formula-box">(J·Jᵀ)·v = λ·v &nbsp;&nbsp;(axis lengths = √λ₁, √λ₂)</div>
+                            <div id="mod6-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 7 — Theory of Equations I (Roots &amp; Coefficients / Vieta's Formulas)</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> The elbow-angle quadratic equation <code>z² − 2cz + 1 = 0</code> relates its two roots directly to its coefficients: <code>z₁ + z₂ = 2c</code> and <code>z₁·z₂ = 1</code>. Its discriminant decides whether 2, 1, or 0 valid elbow solutions exist.</p>
+                            <div class="formula-box">Δ = (−2c)² − 4 = 4(c² − 1)</div>
+                            <div id="mod7-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 8 — Theory of Equations II (Forming the Quadratic Equation)</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> By expressing the elbow angle as a unit complex number <code>z = cos(θ₂) + i·sin(θ₂)</code>, the cosine-rule equation turns into a clean quadratic polynomial whose roots encode the elbow rotation.</p>
+                            <div id="mod8-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 9 — Reciprocal Equations</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> Because the coefficients <code>[1, −2c, 1]</code> read the same forward and backward (palindromic), it is a <em>reciprocal equation</em>: if <code>z₁</code> is a root, then <code>z₂ = 1/z₁</code> is automatically the second root — producing the Elbow Down and Elbow Up angles!</p>
+                            <div id="mod9-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                    <details class="accordion-item">
+                        <summary>Module 10 — Singular Value Decomposition (SVD)</summary>
+                        <div class="accordion-content">
+                            <p><strong>What it means:</strong> Applying NumPy SVD (<code>J = U·Σ·Vᵀ</code>) splits the arm's Jacobian into rotation matrices and two singular values (<code>σ₁ ≥ σ₂</code>). When <code>σ₂</code> approaches 0, the arm is singular and struggles to move in one direction.</p>
+                            <div class="formula-box">J = U · Σ · Vᵀ &nbsp;|&nbsp; Condition number κ = σ₁ / σ₂</div>
+                            <div id="mod10-live" class="live-values"></div>
+                        </div>
+                    </details>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="app-footer">
+        RobotLab · Project 8: Robotic Motion and Position Control System · Linear Algebra Essentials (Python, NumPy, Flask, HTML5 Canvas)
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
